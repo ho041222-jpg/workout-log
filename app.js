@@ -461,7 +461,15 @@ $('date').onchange = e => {
   else if (e.target.value) saveCurrent({ ...current(), date: e.target.value })
   renderSession()
 }
-$('session').onclose = () => { openId = null; renderHome() }
+// 페이지를 닫으면 이전 화면이 왼쪽에서 돌아온다.
+function slideBack(selector) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  for (const el of document.querySelectorAll(selector)) {
+    el.animate({ transform: ['translateX(-30%)', 'none'], opacity: [0, 1] }, { duration: 300, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+  }
+}
+$('session').onclose = () => { openId = null; renderHome(); slideBack('body > :is(header, main, .bar)') }
+$('picker').onclose = () => slideBack('#session > *')
 $('finish').onclick = finishActive
 $('discard').onclick = discard
 $('saveRoutine').onclick = saveRoutine

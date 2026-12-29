@@ -30,7 +30,7 @@
 
 <dialog id="session" class="full" aria-labelledby="sessionTitle">
   <div class="session-head">
-    <div class="sheet-head"><button type="button" class="link close">닫기</button><h2 id="sessionTitle" tabindex="-1" autofocus></h2><button type="button" id="finish" class="link strong accent">완료</button></div>
+    <div class="sheet-head"><button type="button" class="round close" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="sessionTitle" tabindex="-1" autofocus></h2><button type="button" id="finish" class="link strong accent">완료</button></div>
     <p id="stats" class="stats"></p>
   </div>
   <div class="group" id="dateRow"><label>날짜 <input type="date" id="date"></label></div>
@@ -40,8 +40,10 @@
   <button type="button" id="discard" class="group danger"></button>
 </dialog>
 
-<dialog id="picker" aria-labelledby="pickerTitle">
-  <div class="sheet-head"><span></span><h2 id="pickerTitle" tabindex="-1" autofocus>종목 추가</h2><button type="button" class="link close strong">닫기</button></div>
+<dialog id="picker" class="full" aria-labelledby="pickerTitle">
+  <div class="session-head">
+    <div class="sheet-head"><button type="button" class="round close" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pickerTitle" tabindex="-1" autofocus>종목 추가</h2><span></span></div>
+  </div>
   <fieldset class="chips" id="parts"></fieldset>
   <ul class="group" id="choices"></ul>
   <form id="customForm" class="group custom">
