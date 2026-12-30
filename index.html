@@ -20,6 +20,7 @@
   <h1 id="weekTitle"></h1>
   <button id="prev" class="round" aria-label="이전 주"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="next" class="round" aria-label="다음 주"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button id="openSettings" class="round" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="3"/><circle cx="9" cy="16" r="3"/></svg></button>
 </header>
 <main>
   <section id="report" class="card"></section>
@@ -50,6 +51,17 @@
     <input name="name" maxlength="30" autocomplete="off" aria-label="직접 추가할 종목 이름" placeholder="목록에 없는 종목 이름">
     <button class="strong">추가</button>
   </form>
+</dialog>
+
+<dialog id="settings" class="full" aria-labelledby="settingsTitle">
+  <div class="session-head">
+    <div class="sheet-head"><button type="button" class="round close" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="settingsTitle" tabindex="-1" autofocus>설정</h2><span></span></div>
+  </div>
+  <div class="title"><h2>AI에게 운동 보여주기</h2></div>
+  <div class="group"><label>날짜 <input type="date" id="dayDate"></label></div>
+  <p id="dayText" class="group" aria-live="polite"></p>
+  <button type="button" id="copyDay" class="primary"></button>
+  <button type="button" id="shareDay" class="group">다른 앱으로 공유</button>
 </dialog>
 
 <dialog id="exerciseList" aria-labelledby="exerciseListTitle">

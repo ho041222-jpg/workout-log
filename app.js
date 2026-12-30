@@ -1,15 +1,11 @@
 import { EXERCISES, PARTS, isCardio } from './exercises.js'
-import { FIELDS, fieldsOf, migrate, parseValue, volume, cardio, strength, setCount, stepValue, newestFirst, lastSets, topSet, doneExercises, progress, newExercise, fromRoutine, finish, addDays, weekStart, weekReport } from './log.js'
+import { kg, cardioText, load, weekday, dayText, FIELDS, fieldsOf, migrate, parseValue, volume, cardio, strength, setCount, stepValue, newestFirst, lastSets, topSet, doneExercises, progress, newExercise, fromRoutine, finish, addDays, weekStart, weekReport } from './log.js'
 
 const KEY = 'workout-log'
 const $ = id => document.getElementById(id)
 const today = () => new Date().toLocaleDateString('sv') // sv 로캘은 현지 날짜를 YYYY-MM-DD로 준다.
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
-const kg = n => `${n.toLocaleString('ko-KR')}kg`
-const cardioText = ({ minutes, km }) => `${minutes.toLocaleString('ko-KR')}분${km ? ` · ${km.toLocaleString('ko-KR')}km` : ''}`
-const load = (s, part) => (isCardio(part) ? cardioText(s) : `${s.weight ? kg(s.weight) : '맨몸'} × ${s.reps}회`)
 const korean = date => `${Number(date.slice(5, 7))}월 ${Number(date.slice(8))}일`
-const weekday = date => '일월화수목금토'[new Date(date).getUTCDay()]
 const dot = part => `<i class="dot p${PARTS.indexOf(part)}"></i>`
 
 let state
@@ -425,6 +421,46 @@ function startRoutine() {
   begin(fromRoutine(state.routines.find(r => r.id === openRoutineId), state.workouts))
 }
 
+// ── 설정 ──
+function renderDay() {
+  const active = state.active && finish(state.active)
+  const text = dayText([...state.workouts, ...(active ? [active] : [])], $('dayDate').value)
+  const ongoing = active?.date === $('dayDate').value ? '\n\n(아직 운동 중이며, 지금까지 완료한 세트만 적었습니다.)' : ''
+  $('dayText').textContent = text ? text + ongoing : '이 날에는 완료한 운동이 없어요'
+  $('copyDay').textContent = '복사하기'
+  $('copyDay').disabled = $('shareDay').disabled = !text
+}
+
+function openSettings() {
+  $('dayDate').value = $('dayDate').max = today()
+  $('shareDay').hidden = !navigator.share
+  renderDay()
+  $('settings').showModal()
+  $('settings').scrollTop = 0
+}
+
+async function copyDay() {
+  try {
+    await navigator.clipboard.writeText($('dayText').textContent)
+    $('copyDay').textContent = '복사했어요'
+  } catch {
+    alert('복사하지 못했어요. 위의 글을 길게 눌러 직접 복사해 주세요.')
+  }
+}
+
+async function shareDay() {
+  try {
+    await navigator.share({ text: $('dayText').textContent })
+  } catch (error) {
+    if (error.name !== 'AbortError') alert('공유하지 못했어요. ‘복사하기’를 이용해 주세요.')
+  }
+}
+
+$('openSettings').onclick = openSettings
+$('dayDate').onchange = renderDay
+$('copyDay').onclick = copyDay
+$('shareDay').onclick = shareDay
+$('settings').onclose = () => slideBack('body > :is(header, main, .bar)')
 $('prev').onclick = () => { week = addDays(week, -7); renderHome() }
 $('next').onclick = () => { week = addDays(week, 7); renderHome() }
 $('start').onclick = () => (state.active ? openSession(null) : begin([]))

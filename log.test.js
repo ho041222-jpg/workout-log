@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { migrate, parseValue, stepValue, volume, cardio, setCount, lastSets, topSet, doneExercises, progress, newExercise, fromRoutine, finish, weekStart, weekReport } from './log.js'
+import { migrate, parseValue, stepValue, volume, cardio, setCount, lastSets, topSet, doneExercises, progress, dayText, newExercise, fromRoutine, finish, weekStart, weekReport } from './log.js'
 
 const set = (weight, reps, done = true) => ({ weight, reps, done })
 const squat = (...sets) => ({ name: '스쿼트', part: '하체', sets })
@@ -104,4 +104,26 @@ test('종목별 변화를 오래된 날짜부터 하루에 하나씩 모은다',
   assert.deepEqual(progress(history, run()), { field: 'minutes', days: [{ date: '2026-01-09', minutes: 30, km: 4 }] })
   assert.equal(progress(history, pushup()).field, 'reps')
   assert.deepEqual(doneExercises(history).map(e => e.name), ['스쿼트', '달리기', '푸쉬업'])
+})
+
+test('그날 한 운동을 지난번 기록과 함께 AI에게 보여줄 글로 만든다', () => {
+  const run = { name: '달리기', part: '유산소', sets: [{ minutes: 30, km: 4.5, done: true }] }
+  const history = [
+    workout('2025-12-20', squat(set(80, 5))), workout('2025-12-30', squat(set(90, 5), set(90, 4))),
+    workout('2026-01-02', squat(set(100, 5), set(0, 8)), run), workout('2026-01-03', squat(set(50, 5))),
+  ]
+  assert.equal(dayText(history, '2026-01-02'), `# 2026-01-02 (금) 운동 기록
+
+## 스쿼트 (하체)
+- 이날 2세트: 100kg × 5회, 맨몸 × 8회
+- 지난번 2025-12-30: 90kg × 5회, 90kg × 4회
+
+## 달리기 (유산소)
+- 이날 1세트: 30분 · 4.5km
+- 지난번 없음
+
+## 합계
+- 근력: 2세트, 볼륨 500kg (무게 × 횟수의 합, 맨몸은 0kg)
+- 유산소: 30분 · 4.5km`)
+  assert.equal(dayText(history, '2026-01-04'), '')
 })

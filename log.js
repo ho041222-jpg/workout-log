@@ -77,6 +77,30 @@ export function progress(workouts, exercise) {
   return { field, days }
 }
 
+export const kg = n => `${n.toLocaleString('ko-KR')}kg`
+export const cardioText = ({ minutes, km }) => `${minutes.toLocaleString('ko-KR')}분${km ? ` · ${km.toLocaleString('ko-KR')}km` : ''}`
+export const load = (s, part) => (isCardio(part) ? cardioText(s) : `${s.weight ? kg(s.weight) : '맨몸'} × ${s.reps}회`)
+export const weekday = date => '일월화수목금토'[new Date(date).getUTCDay()]
+
+/** 그날 완료한 운동을 AI가 읽기 좋은 마크다운으로 만든다. 종목마다 지난번 기록을 붙인다. 기록이 없으면 빈 문자열. */
+export function dayText(workouts, date) {
+  const exercises = workouts.filter(w => w.date === date).flatMap(w => w.exercises)
+  if (!exercises.length) return ''
+  const earlier = newestFirst(workouts.filter(w => w.date < date))
+  const list = e => e.sets.map(s => load(s, e.part)).join(', ')
+  const lines = exercises.flatMap(e => {
+    const last = earlier.find(w => w.exercises.some(x => sameExercise(x, e)))
+    const before = last ? `${last.date}: ${list(last.exercises.find(x => sameExercise(x, e)))}` : '없음'
+    return ['', `## ${e.name} (${e.part})`, `- 이날 ${e.sets.length}세트: ${list(e)}`, `- 지난번 ${before}`]
+  })
+  const aerobic = cardio(exercises)
+  return [
+    `# ${date} (${weekday(date)}) 운동 기록`, ...lines, '', '## 합계',
+    ...(setCount(exercises) ? [`- 근력: ${setCount(exercises)}세트, 볼륨 ${kg(volume(exercises))} (무게 × 횟수의 합, 맨몸은 0kg)`] : []),
+    ...(aerobic.minutes ? [`- 유산소: ${cardioText(aerobic)}`] : []),
+  ].join('\n')
+}
+
 const undone = s => ({ ...s, done: false })
 
 /** 종목을 새로 추가한다. 지난번에 했다면 그때 세트를 그대로 가져온다. */
